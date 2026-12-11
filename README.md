@@ -1,34 +1,44 @@
 # winget-install-gitkraken.cli
 
-Installs [GitKraken CLI](https://github.com/gitkraken/gk-cli) (`gk`) on Windows via winget.
+Installs [GitKraken CLI](https://github.com/gitkraken/gk-cli) (`gk`) on Windows (winget) and Linux (deb/rpm/archive).
 
-## Quick install
+## Windows (winget)
 
 ```powershell
 winget install --id GitKraken.cli --exact
 ```
 
-## Using the script
+Or via the script:
 
 ```powershell
-# One-time: allow local scripts for the current user
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-# If the file was downloaded from the internet:
 Unblock-File .\install.ps1
-
 .\install.ps1
+# optional pin:
+.\install.ps1 -Version 3.1.0
 ```
 
-The script checks whether `gk` and `winget` are present, installs the package, and refreshes `PATH` for the current session.
+## Linux
 
-If the package ID has changed, check it with: `winget search gitkraken`.
+```bash
+chmod +x install-gk.sh
+./install-gk.sh                 # latest release
+./install-gk.sh --dry-run       # show chosen asset, no install
+./install-gk.sh --version v3.1.0
+```
+
+Detection uses `lsb_release` with `/etc/os-release` fallback (`.deb` / `.rpm` / archive).
 
 ## After installation
 
-```powershell
+```bash
 gk version
 gk auth login
 ```
+
+## CI
+
+Push/PR runs ShellCheck on `install-gk.sh` and dry-run matrix (Ubuntu, Debian, Fedora, Arch) against a fixture release.
 
 ## Troubleshooting
 
@@ -37,6 +47,7 @@ gk auth login
 | `winget` is not recognized | Install/update "App Installer" from Microsoft Store |
 | `gk` not found after install | Open a new terminal |
 | Script blocked by execution policy | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then `Unblock-File .\install.ps1` |
+| Linux: unknown distro | Script falls back to the archive asset under `$GK_PREFIX` (default `/usr/local/bin`) |
 
 ## See also
 
