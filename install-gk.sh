@@ -169,8 +169,12 @@ main() {
     archive)
       run mkdir -p "$tmp/x"
       case "$name" in
-        *.zip) need unzip; run unzip -q "$tmp/$name" -d "$tmp/x" ;;
-        *)     run tar -xzf "$tmp/$name" -C "$tmp/x" ;;
+        *.zip)
+          # Skip tool check in dry-run so CI containers without unzip still validate asset selection.
+          (( DRY_RUN )) || need unzip
+          run unzip -q "$tmp/$name" -d "$tmp/x"
+          ;;
+        *) run tar -xzf "$tmp/$name" -C "$tmp/x" ;;
       esac
       if (( DRY_RUN )); then
         log "dry-run: would install gk binary to $PREFIX/gk"

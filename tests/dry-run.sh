@@ -21,7 +21,8 @@ grep -q "dry-run complete" <<<"${out}" || fail "dry-run did not complete"
 if [[ "${expected}" != archive ]]; then
   tmp="$(mktemp)"; trap 'rm -f "${tmp}"' EXIT
   grep -v "\.${ext}\"" "${fixture}" > "${tmp}"
-  out="$(GK_RELEASE_JSON="${tmp}" ./install-gk.sh --dry-run 2>&1)"
-  grep -q "asset: gk_0.0.0_linux_amd64.zip" <<<"${out}" || [[ "${arch}" != amd64 ]] || fail "archive fallback not used"
+  out="$(GK_RELEASE_JSON="${tmp}" ./install-gk.sh --dry-run 2>&1)" || { echo "${out}"; fail "archive fallback exited non-zero"; }
+  grep -q "asset: gk_0.0.0_linux_${arch}.zip" <<<"${out}" || fail "archive fallback not used"
+  grep -q "dry-run complete" <<<"${out}" || fail "archive fallback dry-run did not complete"
 fi
 echo "PASS (${expected}, ${arch})"
